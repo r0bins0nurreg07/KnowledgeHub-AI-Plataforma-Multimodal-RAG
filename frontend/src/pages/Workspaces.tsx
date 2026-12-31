@@ -136,9 +136,9 @@ export default function Workspaces() {
 
         <form
           onSubmit={handleCreate}
-          className="mb-8 flex items-end gap-3 rounded-2xl border border-zinc-200 bg-white p-6"
+          className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end rounded-2xl border border-zinc-200 bg-white p-6"
         >
-          <div className="flex-1">
+          <div className="sm:flex-1">
             <TextField
               label="Nombre del workspace"
               name="workspace-name"

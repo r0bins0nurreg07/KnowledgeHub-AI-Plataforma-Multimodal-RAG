@@ -169,6 +169,29 @@ export interface MessageResponse {
   created_at: string;
 }
 
+export function renameDocument(token: string, id: string, filename: string) {
+  return request<DocumentResponse>(`/documents/${id}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ filename }),
+  });
+}
+
+export function renameChat(token: string, id: string, title: string) {
+  return request<ChatResponse>(`/chat/${id}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ title }),
+  });
+}
+
+export function deleteChat(token: string, id: string) {
+  return request<void>(`/chat/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export function listChats(token: string, workspaceId: string) {
   return request<ChatResponse[]>(`/chat?workspace_id=${workspaceId}`, {
     headers: { Authorization: `Bearer ${token}` },

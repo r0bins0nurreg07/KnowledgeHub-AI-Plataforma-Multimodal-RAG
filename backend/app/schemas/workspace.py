@@ -8,6 +8,9 @@ def _validate_name(value: str) -> str:
 
     value = value.strip()
 
+    if len(value) > 100:
+        raise ValueError("name must have at most 100 characters")
+
     if not value:
         raise ValueError("name must not be empty")
 

@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
+from app.core.exceptions import ForbiddenException
 from app.db.dependencies import get_db
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
@@ -17,11 +19,15 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 @router.post(
     "/register",
     response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
 )
 async def register(
     request: UserRegister,
     db: AsyncSession = Depends(get_db),
 ):
+
+    if not settings.allow_registration:
+        raise ForbiddenException()
 
     repository = UserRepository(db)
 

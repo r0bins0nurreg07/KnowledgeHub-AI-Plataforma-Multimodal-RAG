@@ -23,6 +23,20 @@ class ChatRepository:
 
         return chat
 
+    async def save(self, chat: Chat) -> Chat:
+
+        await self.db.commit()
+
+        await self.db.refresh(chat)
+
+        return chat
+
+    async def delete(self, chat: Chat) -> None:
+
+        await self.db.delete(chat)
+
+        await self.db.commit()
+
     async def get_by_id(self, chat_id: UUID):
 
         result = await self.db.execute(

@@ -93,3 +93,25 @@ async def delete_document_vectors(document_id: UUID) -> None:
             ]
         ),
     )
+
+
+async def delete_workspace_vectors(workspace_id: UUID) -> None:
+
+    client = get_client()
+
+    exists = await client.collection_exists(settings.qdrant_collection)
+
+    if not exists:
+        return
+
+    await client.delete(
+        collection_name=settings.qdrant_collection,
+        points_selector=Filter(
+            must=[
+                FieldCondition(
+                    key="workspace_id",
+                    match=MatchValue(value=str(workspace_id)),
+                )
+            ]
+        ),
+    )

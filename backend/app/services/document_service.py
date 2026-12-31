@@ -110,6 +110,19 @@ class DocumentService:
 
         return document
 
+    async def rename(self, document_id: UUID, owner_id: UUID, filename: str) -> Document:
+
+        document = await self.get(document_id, owner_id)
+
+        suffix = f".{document.extension}" if document.extension else ""
+
+        if suffix and not filename.lower().endswith(suffix.lower()):
+            filename = f"{filename[:255 - len(suffix)]}{suffix}"
+
+        document.filename = filename
+
+        return await self.repository.save(document)
+
     async def delete(self, document_id: UUID, owner_id: UUID) -> None:
 
         document = await self.get(document_id, owner_id)

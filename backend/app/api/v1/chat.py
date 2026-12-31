@@ -1,7 +1,7 @@
 import json
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,7 +11,7 @@ from app.models.user import User
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.message_repository import MessageRepository
 from app.repositories.workspace_repository import WorkspaceRepository
-from app.schemas.chat import AskRequest, ChatResponse
+from app.schemas.chat import AskRequest, ChatResponse, ChatUpdate
 from app.schemas.message import MessageResponse
 from app.services.chat_service import ChatService
 from app.services.workspace_service import WorkspaceService
@@ -75,3 +75,28 @@ async def get_messages(
     service = _build_service(db)
 
     return await service.get_messages(chat_id, current_user.id)
+
+
+@router.patch("/{chat_id}", response_model=ChatResponse)
+async def rename_chat(
+    chat_id: UUID,
+    request: ChatUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+
+    service = _build_service(db)
+
+    return await service.rename(chat_id, current_user.id, request.title)
+
+
+@router.delete("/{chat_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_chat(
+    chat_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+
+    service = _build_service(db)
+
+    await service.delete(chat_id, current_user.id)

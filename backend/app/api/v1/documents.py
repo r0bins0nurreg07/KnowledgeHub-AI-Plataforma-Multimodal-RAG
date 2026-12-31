@@ -10,7 +10,11 @@ from app.db.dependencies import get_db
 from app.models.user import User
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.workspace_repository import WorkspaceRepository
-from app.schemas.document import DocumentResponse, DocumentUploadResponse
+from app.schemas.document import (
+    DocumentResponse,
+    DocumentUpdate,
+    DocumentUploadResponse,
+)
 from app.services.document_service import DocumentService
 from app.services.workspace_service import WorkspaceService
 
@@ -93,6 +97,22 @@ async def get_document(
     service = _build_service(db)
 
     return await service.get(document_id, current_user.id)
+
+
+@router.patch(
+    "/{document_id}",
+    response_model=DocumentResponse,
+)
+async def rename_document(
+    document_id: UUID,
+    request: DocumentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+
+    service = _build_service(db)
+
+    return await service.rename(document_id, current_user.id, request.filename)
 
 
 @router.delete(

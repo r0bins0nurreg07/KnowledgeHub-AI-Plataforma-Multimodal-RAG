@@ -186,7 +186,15 @@ KnowledgeHub-AI-Plataforma-Multimodal-RAG/
 - [x] Chat IA
 - [x] Frontend
 - [x] Docker
-- [ ] Despliegue
+- [ ] Despliegue en AWS (plantilla en `infra/`)
+
+---
+
+# ☁️ Despliegue y pruebas
+
+- Despliegue en AWS con Terraform: [infra/README.md](infra/README.md)
+- Pruebas: `uv run pytest`
+- Colección de Postman: `docs/postman/`
 
 ---
 

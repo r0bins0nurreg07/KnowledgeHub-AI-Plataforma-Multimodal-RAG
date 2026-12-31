@@ -1,0 +1,83 @@
+newman
+
+KnowledgeHub AI - ACA
+
+→ 01 Salud del servicio
+  GET http://localhost:8000/health [200 OK, 145B, 21ms]
+  ✓  Estado 200
+  ✓  healthy
+
+→ 02 Registrar usuario
+  POST http://localhost:8000/auth/register [201 Created, 260B, 293ms]
+  ✓  Estado 201
+
+→ 03 Registro con datos invalidos
+  POST http://localhost:8000/auth/register [400 Bad Request, 332B, 4ms]
+  ✓  Estado 400
+
+→ 04 Iniciar sesion
+  POST http://localhost:8000/auth/login [200 OK, 332B, 291ms]
+  ✓  Estado 200
+  ✓  Hay token
+
+→ 05 Login con clave errada
+  POST http://localhost:8000/auth/login [401 Unauthorized, 160B, 290ms]
+  ✓  Estado 401
+
+→ 06 Crear workspace
+  POST http://localhost:8000/workspaces [201 Created, 293B, 8ms]
+  ✓  Estado 201
+
+→ 07 Listar workspaces
+  GET http://localhost:8000/workspaces [200 OK, 290B, 4ms]
+  ✓  Estado 200
+  ✓  Es una lista
+
+→ 08 Renombrar workspace
+  PATCH http://localhost:8000/workspaces/ac98cd01-fc53-40d0-80d4-ed1f29e19935 [200 OK, 288B, 7ms]
+  ✓  Estado 200
+  ✓  Nombre actualizado
+
+→ 09 Nombre vacio
+  PATCH http://localhost:8000/workspaces/ac98cd01-fc53-40d0-80d4-ed1f29e19935 [400 Bad Request, 188B, 5ms]
+  ✓  Estado 400
+
+→ 10 Workspace inexistente
+  GET http://localhost:8000/workspaces/00000000-0000-0000-0000-000000000000 [404 Not Found, 164B, 5ms]
+  ✓  Estado 404
+
+→ 11 Listar documentos
+  GET http://localhost:8000/documents?workspace_id=ac98cd01-fc53-40d0-80d4-ed1f29e19935 [200 OK, 126B, 5ms]
+  ✓  Estado 200
+
+→ 12 Renombrar documento inexistente
+  PATCH http://localhost:8000/documents/00000000-0000-0000-0000-000000000000 [404 Not Found, 163B, 4ms]
+  ✓  Estado 404
+
+→ 13 Eliminar workspace
+  DELETE http://localhost:8000/workspaces/ac98cd01-fc53-40d0-80d4-ed1f29e19935 [204 No Content, 113B, 12ms]
+  ✓  Estado 204
+
+→ 14 Consultar el eliminado
+  GET http://localhost:8000/workspaces/ac98cd01-fc53-40d0-80d4-ed1f29e19935 [404 Not Found, 164B, 4ms]
+  ✓  Estado 404
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                14 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                14 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                18 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 1160ms                                      │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 1.22kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 68ms [min: 4ms, max: 293ms, s.d.: 116ms] │
+└─────────────────────────────────────────────────────────────────┘

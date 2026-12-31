@@ -14,12 +14,12 @@ export default function AppHeader({ username }: AppHeaderProps) {
   }
 
   return (
-    <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-6 py-4">
+    <header className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-4 sm:px-6">
       <div className="flex items-center gap-3">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-sm font-semibold text-white">
           K
         </div>
-        <p className="text-sm font-medium text-zinc-900">KnowledgeHub AI</p>
+        <p className="hidden text-sm font-medium text-zinc-900 sm:block">KnowledgeHub AI</p>
       </div>
 
       <div className="flex items-center gap-4">

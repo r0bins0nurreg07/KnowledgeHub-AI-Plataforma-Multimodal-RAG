@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 backend/uploads/*
 !backend/uploads/.gitkeep
+.env.prod
+node_modules/
+dist/
+infra/build/
+infra/.terraform/
+*.tfstate*

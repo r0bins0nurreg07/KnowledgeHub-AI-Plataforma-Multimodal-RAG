@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -24,6 +25,11 @@ def save_file(workspace_id: UUID, stored_filename: str, content: bytes) -> str:
     file_path.write_bytes(content)
 
     return str(file_path)
+
+
+def delete_workspace_files(workspace_id: UUID) -> None:
+
+    shutil.rmtree(UPLOAD_DIR / str(workspace_id), ignore_errors=True)
 
 
 def delete_file(file_path: str) -> None:

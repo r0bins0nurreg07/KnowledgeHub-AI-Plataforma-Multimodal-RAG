@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +26,11 @@ async def get_current_user(
     user_id = payload.get("sub")
 
     if user_id is None:
+        raise UnauthorizedException()
+
+    try:
+        user_id = UUID(user_id)
+    except ValueError:
         raise UnauthorizedException()
 
     repository = UserRepository(db)

@@ -96,3 +96,28 @@ class ChatService:
         await self.workspace_service.get(chat.workspace_id, owner_id)
 
         return await self.message_repository.list_by_chat(chat_id)
+
+    async def _get_owned(self, chat_id: UUID, owner_id: UUID) -> Chat:
+
+        chat = await self.chat_repository.get_by_id(chat_id)
+
+        if chat is None:
+            raise NotFoundException("Chat not found")
+
+        await self.workspace_service.get(chat.workspace_id, owner_id)
+
+        return chat
+
+    async def rename(self, chat_id: UUID, owner_id: UUID, title: str) -> Chat:
+
+        chat = await self._get_owned(chat_id, owner_id)
+
+        chat.title = title
+
+        return await self.chat_repository.save(chat)
+
+    async def delete(self, chat_id: UUID, owner_id: UUID) -> None:
+
+        chat = await self._get_owned(chat_id, owner_id)
+
+        await self.chat_repository.delete(chat)

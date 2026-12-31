@@ -1,0 +1,71 @@
+name: knowledgehub
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: knowledgehub
+      POSTGRES_USER: knowledgehub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U knowledgehub -d knowledgehub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    environment:
+      APP_NAME: KnowledgeHub AI
+      APP_VERSION: 1.0.0
+      APP_DESCRIPTION: Plataforma RAG
+      APP_ENVIRONMENT: production
+      DEBUG: "false"
+      HOST: 0.0.0.0
+      PORT: "8000"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      DATABASE_URL: postgresql+psycopg://knowledgehub:${POSTGRES_PASSWORD}@postgres:5432/knowledgehub
+      QDRANT_URL: http://qdrant:6333
+      SECRET_KEY: ${SECRET_KEY:?falta SECRET_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?falta OPENAI_API_KEY}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+    volumes:
+      - uploads:/app/backend/uploads
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  uploads:
+  caddy_data:

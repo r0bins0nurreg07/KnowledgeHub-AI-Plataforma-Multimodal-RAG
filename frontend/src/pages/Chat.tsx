@@ -4,6 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import {
   ApiError,
   askQuestionStream,
+  deleteChat,
+  renameChat,
   getChatMessages,
   getToken,
   getWorkspace,
@@ -13,6 +15,7 @@ import {
   type WorkspaceResponse,
 } from "../api/client";
 import AppHeader from "../components/AppHeader";
+import ConfirmDialog from "../components/ConfirmDialog";
 import Spinner from "../components/Spinner";
 import { useAuthUser } from "../components/RequireAuth";
 
@@ -39,6 +42,9 @@ export default function Chat() {
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatToDelete, setChatToDelete] = useState<ChatResponse | null>(null);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,6 +69,7 @@ export default function Chat() {
     const token = getToken();
     if (!token) return;
 
+    setSidebarOpen(false);
     setSelectedChatId(chatId);
     setAskError(null);
     setMessagesLoading(true);
@@ -84,9 +91,39 @@ export default function Chat() {
   }
 
   function handleNewChat() {
+    setSidebarOpen(false);
     setSelectedChatId(null);
     setMessages([]);
     setAskError(null);
+  }
+
+  async function handleRenameChat(chat: ChatResponse) {
+    const token = getToken();
+    const title = window.prompt("Nuevo título de la conversación", chat.title)?.trim();
+    if (!token || !title || title === chat.title) return;
+
+    try {
+      const updated = await renameChat(token, chat.id, title);
+      setChats((current) => (current ?? []).map((c) => (c.id === chat.id ? updated : c)));
+    } catch (err) {
+      setAskError(err instanceof ApiError ? err.message : "No se pudo renombrar la conversación");
+    }
+  }
+
+  async function confirmDeleteChat() {
+    const token = getToken();
+    const chat = chatToDelete;
+    if (!token || !chat) return;
+
+    setChatToDelete(null);
+
+    try {
+      await deleteChat(token, chat.id);
+      setChats((current) => (current ?? []).filter((c) => c.id !== chat.id));
+      if (selectedChatId === chat.id) handleNewChat();
+    } catch (err) {
+      setAskError(err instanceof ApiError ? err.message : "No se pudo eliminar la conversación");
+    }
   }
 
   async function handleAsk(event: FormEvent) {
@@ -151,11 +188,20 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-zinc-50">
+    <div className="flex h-dvh flex-col bg-zinc-50">
       <AppHeader username={user.username} />
 
+      <button
+        type="button"
+        onClick={() => setSidebarOpen((open) => !open)}
+        aria-expanded={sidebarOpen}
+        className="border-b border-zinc-200 bg-white px-4 py-2 text-left text-sm font-medium text-zinc-700 md:hidden"
+      >
+        {sidebarOpen ? "← Volver al chat" : "☰ Conversaciones"}
+      </button>
+
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-72 shrink-0 flex-col border-r border-zinc-200 bg-white">
+        <aside className={`${sidebarOpen ? "flex w-full" : "hidden"} shrink-0 flex-col md:flex md:w-72 border-r border-zinc-200 bg-white`}>
           <div className="border-b border-zinc-200 p-4">
             <Link
               to={`/workspaces/${workspaceId}`}
@@ -187,29 +233,50 @@ export default function Chat() {
             )}
 
             {chats?.map((chat) => (
-              <button
+              <div
                 key={chat.id}
-                onClick={() => handleSelectChat(chat.id)}
-                className={`mb-1 w-full truncate rounded-lg px-3 py-2.5 text-left text-sm transition ${
-                  selectedChatId === chat.id
-                    ? "bg-zinc-100 font-medium text-zinc-900"
-                    : "text-zinc-600 hover:bg-zinc-50"
+                className={`mb-1 flex items-center gap-1 rounded-lg pr-1 ${
+                  selectedChatId === chat.id ? "bg-zinc-100" : "hover:bg-zinc-50"
                 }`}
               >
-                {chat.title}
-              </button>
+                <button
+                  onClick={() => handleSelectChat(chat.id)}
+                  className={`min-w-0 flex-1 truncate px-3 py-2.5 text-left text-sm ${
+                    selectedChatId === chat.id ? "font-medium text-zinc-900" : "text-zinc-600"
+                  }`}
+                >
+                  {chat.title}
+                </button>
+                <button
+                  onClick={() => void handleRenameChat(chat)}
+                  aria-label="Renombrar conversación"
+                  title="Renombrar"
+                  className="rounded px-1.5 py-1 text-zinc-400 hover:text-zinc-900"
+                >
+                  ✎
+                </button>
+                <button
+                  onClick={() => setChatToDelete(chat)}
+                  disabled={asking}
+                  aria-label="Eliminar conversación"
+                  title="Eliminar"
+                  className="rounded px-1.5 py-1 text-zinc-400 hover:text-rose-600"
+                >
+                  ✕
+                </button>
+              </div>
             ))}
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className={`${sidebarOpen ? "hidden md:flex" : "flex"} min-w-0 flex-1 flex-col`}>
           {loadError && (
             <p className="m-6 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
               {loadError}
             </p>
           )}
 
-          <div className="flex-1 overflow-y-auto px-6 py-8">
+          <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
             {messagesLoading && (
               <div className="flex items-center justify-center gap-2 py-16 text-sm text-zinc-500">
                 <Spinner />
@@ -242,7 +309,7 @@ export default function Chat() {
                         Pensando...
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap">{message.content}</p>
+                      <p className="whitespace-pre-wrap break-words">{message.content}</p>
                     )}
 
                     {message.sources && message.sources.length > 0 && (
@@ -267,7 +334,7 @@ export default function Chat() {
             </div>
           </div>
 
-          <div className="border-t border-zinc-200 bg-white px-6 py-4">
+          <div className="border-t border-zinc-200 bg-white px-4 py-4 sm:px-6">
             {askError && (
               <p className="mx-auto mb-3 max-w-2xl rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-600">
                 {askError}
@@ -286,7 +353,7 @@ export default function Chat() {
                 }}
                 placeholder="Escribe tu pregunta..."
                 rows={1}
-                className="max-h-40 flex-1 resize-none rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                className="max-h-40 min-w-0 flex-1 resize-none rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
               />
               <button
                 type="submit"
@@ -300,6 +367,16 @@ export default function Chat() {
           </div>
         </main>
       </div>
+
+      <ConfirmDialog
+        open={chatToDelete !== null}
+        title="Eliminar conversación"
+        description={`¿Eliminar la conversación "${chatToDelete?.title}"? Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar"
+        danger
+        onConfirm={confirmDeleteChat}
+        onCancel={() => setChatToDelete(null)}
+      />
     </div>
   );
 }

@@ -2,8 +2,10 @@ from uuid import UUID
 
 from app.core.exceptions import ForbiddenException, NotFoundException
 from app.models.workspace import Workspace
+from app.rag.vectordb import delete_workspace_vectors
 from app.repositories.workspace_repository import WorkspaceRepository
 from app.schemas.workspace import WorkspaceCreate, WorkspaceUpdate
+from app.storage.local import delete_workspace_files
 
 
 class WorkspaceService:
@@ -56,4 +58,8 @@ class WorkspaceService:
 
         workspace = await self.get(workspace_id, owner_id)
 
+        await delete_workspace_vectors(workspace.id)
+
         await self.repository.delete(workspace)
+
+        delete_workspace_files(workspace.id)

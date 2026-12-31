@@ -1,0 +1,20 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/kh/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/kh
+configfile: pyproject.toml
+testpaths: backend/tests
+plugins: anyio-4.14.1
+collecting ... collected 8 items
+
+backend/tests/api/test_api.py::test_registro_y_login PASSED              [ 12%]
+backend/tests/api/test_api.py::test_datos_invalidos_responden_400 PASSED [ 25%]
+backend/tests/api/test_api.py::test_crud_de_workspaces PASSED            [ 37%]
+backend/tests/api/test_api.py::test_un_usuario_no_accede_a_workspaces_ajenos PASSED [ 50%]
+backend/tests/services/test_services.py::test_chunking_divide_con_solapamiento PASSED [ 62%]
+backend/tests/services/test_services.py::test_renombrar_documento_conserva_la_extension PASSED [ 75%]
+backend/tests/services/test_services.py::test_subir_formato_no_soportado_falla PASSED [ 87%]
+backend/tests/services/test_services.py::test_renombrar_chat_inexistente_falla PASSED [100%]
+
+============================== 8 passed in 2.56s ===============================

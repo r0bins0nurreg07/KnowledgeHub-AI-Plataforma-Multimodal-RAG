@@ -23,6 +23,8 @@ class setting (BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_collection: str = "document_chunks"
     max_upload_size_mb: int = 20
+    cors_origins: str = "http://localhost:5173"
+    allow_registration: bool = True
 
 
     model_config=SettingsConfigDict(

@@ -22,3 +22,14 @@ dependencies = [
     "sqlalchemy>=2.0.51",
     "uvicorn[standard]>=0.50.0",
 ]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.21",
+    "httpx>=0.28",
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend", "backend/tests"]

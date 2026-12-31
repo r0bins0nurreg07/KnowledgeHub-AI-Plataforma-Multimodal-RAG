@@ -1,0 +1,33 @@
+#!/bin/bash
+# Versión del código: ${code_hash}
+set -euo pipefail
+exec > /var/log/knowledgehub-setup.log 2>&1
+
+retry() { for i in $(seq 1 30); do "$@" && return 0; sleep 10; done; return 1; }
+
+# Memoria de intercambio para compilar en una instancia pequeña
+fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+retry apt-get update
+retry apt-get install -y unzip curl
+retry snap install aws-cli --classic
+retry curl -fsSL https://get.docker.com -o /tmp/docker.sh
+retry sh /tmp/docker.sh
+
+mkdir -p /opt/app && cd /opt/app
+retry /snap/bin/aws s3 cp s3://${bucket}/app.zip /tmp/app.zip --region ${region}
+unzip -o /tmp/app.zip
+
+get() { /snap/bin/aws ssm get-parameter --region ${region} --name "/${name}/$1" --with-decryption --query Parameter.Value --output text; }
+
+umask 077
+{
+  echo "POSTGRES_PASSWORD=$(get POSTGRES_PASSWORD)"
+  echo "SECRET_KEY=$(get SECRET_KEY)"
+  echo "OPENAI_API_KEY=$(get OPENAI_API_KEY)"
+  echo "SITE_ADDRESS=${site_address}"
+  echo "ALLOW_REGISTRATION=${registration}"
+} > .env.prod
+
+retry docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
